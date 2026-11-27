@@ -1,0 +1,1068 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LPU Virtual Study Room | Lovely Professional University</title>
+  <link rel="icon" type="image/png" id="app-favicon" href="logo.png">
+  
+  <!-- Google Fonts: Poppins -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  
+  <!-- Custom Stylesheet -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="light-mode">
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <!-- Navigation Bar -->
+  <header class="navbar-header">
+    <div class="nav-container">
+      
+      <!-- Brand Logo -->
+      <div class="nav-brand" id="brand-logo" onclick="navigateTo('explore')">
+        <img class="brand-logo-img" id="nav-brand-logo" src="logo.png" alt="LPU Logo">
+        <div class="brand-text">
+          <span class="brand-title">LPU <span class="highlight">StudyHub</span></span>
+          <span class="brand-sub">Virtual Study Room Platform</span>
+        </div>
+      </div>
+
+      <!-- Desktop Nav Links -->
+      <nav class="nav-links" id="desktop-nav-links">
+        <button class="nav-link active" id="btn-nav-explore" onclick="navigateTo('explore')">
+          <i class="fa-solid fa-compass"></i> Explore Rooms
+        </button>
+        <button class="nav-link" id="btn-nav-solo" onclick="navigateTo('solo')">
+          <i class="fa-solid fa-headphones"></i> Solo Study
+        </button>
+        <button class="nav-link" id="btn-nav-progress" onclick="navigateTo('progress')">
+          <i class="fa-solid fa-chart-line"></i> Progress
+        </button>
+        <button class="nav-link" id="btn-nav-leaderboard" onclick="navigateTo('leaderboard')">
+          <i class="fa-solid fa-trophy"></i> Leaderboard
+        </button>
+        <button class="nav-link admin-only-link hidden" id="btn-nav-admin" onclick="navigateTo('admin')">
+          <i class="fa-solid fa-shield-halved"></i> Admin Panel
+        </button>
+      </nav>
+
+      <!-- Right Navbar Controls -->
+      <div class="nav-actions">
+        
+        <!-- Streak Flame Counter -->
+        <div class="streak-pill" id="nav-streak-pill" title="Your Current Study Streak">
+          <i class="fa-solid fa-fire streak-flame"></i>
+          <span id="nav-streak-count">1</span> <span class="streak-label">Days</span>
+        </div>
+
+        <!-- Theme Toggle (Dark / Light) -->
+        <button class="icon-btn" id="btn-theme-toggle" title="Toggle Dark/Light Mode" onclick="toggleTheme()">
+          <i class="fa-solid fa-moon" id="theme-icon"></i>
+        </button>
+
+        <!-- Notification Bell with Dropdown -->
+        <div class="notif-wrapper">
+          <button class="icon-btn" id="btn-notif-toggle" title="Notifications" onclick="toggleNotifications()">
+            <i class="fa-solid fa-bell"></i>
+            <span class="notif-badge hidden" id="notif-badge-count">0</span>
+          </button>
+          
+          <!-- Dropdown Panel -->
+          <div class="notif-dropdown hidden" id="notif-dropdown">
+            <div class="notif-header">
+              <h4><i class="fa-regular fa-bell"></i> Notifications</h4>
+              <button class="text-btn" onclick="markAllNotificationsAsRead()">Mark all as read</button>
+            </div>
+            <div class="notif-list" id="notif-list">
+              <!-- Dynamically populated -->
+            </div>
+          </div>
+        </div>
+
+        <!-- User Profile Pill / Auth Button -->
+        <div class="user-menu-wrapper" id="user-menu-wrapper">
+          <!-- Shown when logged in -->
+          <div class="profile-pill hidden" id="user-profile-pill" onclick="toggleUserDropdown()">
+            <div class="avatar-circle" id="nav-avatar-circle">VK</div>
+            <span class="nav-user-name" id="nav-user-name">Student</span>
+            <i class="fa-solid fa-angle-down"></i>
+          </div>
+
+          <!-- Profile Dropdown Menu -->
+          <div class="user-dropdown hidden" id="user-dropdown">
+            <div class="dropdown-user-info">
+              <p class="dropdown-name" id="dropdown-name">User Name</p>
+              <p class="dropdown-email" id="dropdown-email">user@lpu.in</p>
+            </div>
+            <hr class="dropdown-divider">
+            <button class="dropdown-item" onclick="openProfileModal()"><i class="fa-regular fa-user"></i> My Profile</button>
+            <button class="dropdown-item" onclick="navigateTo('progress')"><i class="fa-solid fa-chart-pie"></i> Study Analytics</button>
+            <hr class="dropdown-divider">
+            <button class="dropdown-item text-danger" onclick="logoutUser()"><i class="fa-solid fa-arrow-right-from-bracket"></i> Logout</button>
+          </div>
+
+          <!-- Shown when logged out -->
+          <button class="btn btn-primary btn-sm" id="btn-nav-login" onclick="openAuthModal('login')">
+            <i class="fa-solid fa-arrow-right-to-bracket"></i> Login
+          </button>
+        </div>
+
+        <!-- Mobile Menu Toggle Button -->
+        <button class="icon-btn mobile-menu-toggle" id="btn-mobile-toggle" onclick="toggleMobileMenu()">
+          <i class="fa-solid fa-bars"></i>
+        </button>
+
+      </div>
+    </div>
+
+    <!-- Mobile Drawer Navigation -->
+    <div class="mobile-drawer hidden" id="mobile-drawer">
+      <div class="mobile-streak-row" id="mobile-streak-row" style="padding: 0.5rem 0.8rem; font-size: 0.88rem; font-weight: 600; color: var(--color-orange); display: flex; align-items: center; gap: 0.4rem; border-bottom: 1px solid var(--border-color); margin-bottom: 0.4rem;">
+        <i class="fa-solid fa-fire streak-flame"></i> Current Study Streak: <span id="mobile-streak-count">4</span> Days
+      </div>
+      <button class="mobile-nav-link active" onclick="navigateTo('explore'); toggleMobileMenu();">
+        <i class="fa-solid fa-compass"></i> Explore Rooms
+      </button>
+      <button class="mobile-nav-link" onclick="navigateTo('solo'); toggleMobileMenu();">
+        <i class="fa-solid fa-headphones"></i> Solo Study
+      </button>
+      <button class="mobile-nav-link" onclick="navigateTo('progress'); toggleMobileMenu();">
+        <i class="fa-solid fa-chart-line"></i> Progress
+      </button>
+      <button class="mobile-nav-link" onclick="navigateTo('leaderboard'); toggleMobileMenu();">
+        <i class="fa-solid fa-trophy"></i> Leaderboard
+      </button>
+      <button class="mobile-nav-link admin-only-link hidden" id="mobile-btn-admin" onclick="navigateTo('admin'); toggleMobileMenu();">
+        <i class="fa-solid fa-shield-halved"></i> Admin Panel
+      </button>
+      <div class="mobile-drawer-auth" id="mobile-drawer-auth">
+        <!-- Rendered by JS -->
+      </div>
+    </div>
+  </header>
+
+  <!-- ========================================== -->
+  <!-- MAIN CONTENT VIEWS                         -->
+  <!-- ========================================== -->
+  <main class="main-content">
+
+    <!-- ---------------------------------------- -->
+    <!-- VIEW: EXPLORE STUDY ROOMS               -->
+    <!-- ---------------------------------------- -->
+    <section class="view-section active" id="view-explore">
+      
+      <!-- Welcome Hero Banner -->
+      <div class="hero-banner">
+        <div class="hero-content">
+          <div class="hero-text">
+            <span class="hero-tag"><i class="fa-solid fa-bolt"></i> LPU Study Hub • Spring Semester 2026</span>
+            <h1 class="hero-title">Welcome to <span class="highlight">Virtual Study Rooms</span></h1>
+            <p class="hero-sub" id="hero-greeting">Collaborate, conquer assignments, and stay focused with fellow Vertos.</p>
+          </div>
+          <div class="hero-actions">
+            <button class="btn btn-primary" onclick="openCreateRoomModal()">
+              <i class="fa-solid fa-plus"></i> Create Study Room
+            </button>
+            <button class="btn btn-secondary" onclick="navigateTo('solo')">
+              <i class="fa-solid fa-headphones"></i> Solo Focus
+            </button>
+          </div>
+        </div>
+
+        <!-- Daily Quote Card -->
+        <div class="quote-card">
+          <div class="quote-icon"><i class="fa-solid fa-quote-left"></i></div>
+          <p class="quote-text" id="quote-text">"Dream is not that which you see while sleeping, it is something that does not let you sleep."</p>
+          <div class="quote-footer">
+            <span class="quote-author" id="quote-author">— Dr. A.P.J. Abdul Kalam</span>
+            <button class="icon-btn-xs" title="New Quote" onclick="loadRandomQuote()"><i class="fa-solid fa-rotate-right"></i></button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Search, Categories and Sort Bar -->
+      <div class="filter-card">
+        
+        <!-- Search Input -->
+        <div class="search-box">
+          <i class="fa-solid fa-magnifying-glass search-icon"></i>
+          <input type="text" id="search-input" placeholder="Search by subject, topic, or room name (e.g., CSE205, Maths)..." oninput="handleSearch()">
+          <button class="search-clear hidden" id="search-clear-btn" onclick="clearSearch()"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+
+        <!-- Controls Row -->
+        <div class="filter-controls-row">
+          
+          <!-- Category Chips -->
+          <div class="category-chips" id="category-chips">
+            <button class="chip active" data-category="All" onclick="selectCategory('All')">All Rooms</button>
+            <button class="chip" data-category="Programming" onclick="selectCategory('Programming')"><i class="fa-solid fa-code"></i> Programming</button>
+            <button class="chip" data-category="Maths" onclick="selectCategory('Maths')"><i class="fa-solid fa-square-root-variable"></i> Maths</button>
+            <button class="chip" data-category="Electronics" onclick="selectCategory('Electronics')"><i class="fa-solid fa-microchip"></i> Electronics</button>
+            <button class="chip" data-category="Exams" onclick="selectCategory('Exams')"><i class="fa-solid fa-file-pen"></i> Exams</button>
+            <button class="chip" data-category="General" onclick="selectCategory('General')"><i class="fa-solid fa-book-open"></i> General</button>
+          </div>
+
+          <!-- Sort Select -->
+          <div class="sort-wrapper">
+            <label for="sort-select"><i class="fa-solid fa-arrow-down-wide-short"></i> Sort:</label>
+            <select id="sort-select" onchange="handleSortChange()">
+              <option value="newest">Newest First</option>
+              <option value="popular">Most Popular</option>
+              <option value="rating">Highest Rated</option>
+            </select>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Rooms Grid Container -->
+      <div class="rooms-container">
+        <div class="rooms-header-bar">
+          <h2 class="section-heading">Available Study Rooms <span class="count-badge" id="rooms-count-badge">0</span></h2>
+          <span class="rooms-hint"><i class="fa-solid fa-circle-info"></i> Join a room to access live Pomodoro, group chat, and shared notes.</span>
+        </div>
+
+        <!-- The Room Cards Grid -->
+        <div class="rooms-grid" id="rooms-grid">
+          <!-- Dynamically populated by JS -->
+        </div>
+
+        <!-- Empty State Container -->
+        <div class="empty-state hidden" id="rooms-empty-state">
+          <div class="empty-icon"><i class="fa-solid fa-door-open"></i></div>
+          <h3>No study rooms found</h3>
+          <p>We couldn't find any rooms matching your search or filter. Try a different keyword or create your own room!</p>
+          <button class="btn btn-primary" onclick="openCreateRoomModal()"><i class="fa-solid fa-plus"></i> Create New Room</button>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ---------------------------------------- -->
+    <!-- VIEW: INSIDE STUDY ROOM                 -->
+    <!-- ---------------------------------------- -->
+    <section class="view-section" id="view-room-detail">
+      
+      <!-- Room Action Header -->
+      <div class="room-page-header">
+        <div class="room-header-left">
+          <button class="btn btn-secondary btn-sm" onclick="navigateTo('explore')">
+            <i class="fa-solid fa-arrow-left"></i> All Rooms
+          </button>
+          <div class="room-title-block">
+            <div class="room-tags-row">
+              <span class="badge badge-category" id="room-detail-category">Programming</span>
+              <span class="badge badge-subject" id="room-detail-subject">CSE205</span>
+              <span class="badge badge-members" id="room-detail-capacity"><i class="fa-solid fa-users"></i> 4 / 8 Members</span>
+            </div>
+            <h1 class="room-title-heading" id="room-detail-title">Data Structures & Algorithms Sprint</h1>
+            <p class="room-desc-text" id="room-detail-desc">Daily practice for tree traversals, graphs and midterm preparation.</p>
+          </div>
+        </div>
+
+        <div class="room-header-actions">
+          <button class="btn btn-secondary btn-sm" id="btn-focus-mode" onclick="toggleFocusMode()">
+            <i class="fa-solid fa-expand"></i> Focus Mode
+          </button>
+          <!-- Creator Only Buttons -->
+          <div class="creator-actions hidden" id="room-creator-controls">
+            <button class="btn btn-secondary btn-sm" onclick="openEditRoomModal()">
+              <i class="fa-regular fa-pen-to-square"></i> Edit
+            </button>
+            <button class="btn btn-danger btn-sm" onclick="confirmDeleteRoom()">
+              <i class="fa-solid fa-trash-can"></i> Delete
+            </button>
+          </div>
+          <!-- Member Leave Button -->
+          <button class="btn btn-danger btn-sm" id="btn-leave-room" onclick="leaveCurrentRoom()">
+            <i class="fa-solid fa-person-walking-arrow-right"></i> Leave Room
+          </button>
+        </div>
+      </div>
+
+      <!-- Main Room Layout Grid -->
+      <div class="room-workspace-grid">
+        
+        <!-- Left Panel: Pomodoro Timer & Shared Notes & Reviews -->
+        <div class="workspace-main-col">
+          
+          <!-- Pomodoro Timer Box -->
+          <div class="workspace-card pomodoro-card">
+            <div class="card-header-clean">
+              <h3><i class="fa-solid fa-clock-rotate-left"></i> Room Pomodoro Timer</h3>
+              <span class="shortcut-tip"><kbd>Space</kbd> Start / Pause</span>
+            </div>
+
+            <!-- Timer Mode Selector -->
+            <div class="timer-mode-selector">
+              <button class="mode-btn active" data-mode="work" onclick="setTimerMode('work', 25)">25m Focus</button>
+              <button class="mode-btn" data-mode="short-break" onclick="setTimerMode('short-break', 5)">5m Short Break</button>
+              <button class="mode-btn" data-mode="long-break" onclick="setTimerMode('long-break', 15)">15m Long Break</button>
+              <button class="mode-btn" data-mode="custom" onclick="openCustomTimerPrompt()">Custom</button>
+            </div>
+
+            <!-- Circular Timer Display -->
+            <div class="circular-timer-wrapper">
+              <svg class="timer-svg" viewBox="0 0 220 220">
+                <circle class="timer-bg-circle" cx="110" cy="110" r="95"></circle>
+                <circle class="timer-progress-circle" id="timer-progress-ring" cx="110" cy="110" r="95" stroke-dasharray="596.9" stroke-dashoffset="0"></circle>
+              </svg>
+              <div class="timer-inner-content">
+                <span class="timer-state-label" id="timer-status-text">FOCUS TIME</span>
+                <span class="timer-time-display" id="timer-time-display">25:00</span>
+                <span class="timer-session-count" id="timer-session-count">Session 1 of 4</span>
+              </div>
+            </div>
+
+            <!-- Timer Control Buttons -->
+            <div class="timer-controls">
+              <button class="btn btn-primary btn-lg" id="btn-timer-toggle" onclick="toggleTimer()">
+                <i class="fa-solid fa-play"></i> Start
+              </button>
+              <button class="btn btn-secondary" onclick="resetTimer()">
+                <i class="fa-solid fa-rotate-left"></i> Reset
+              </button>
+            </div>
+          </div>
+
+          <!-- Collaborative Shared Notes Pad -->
+          <div class="workspace-card notes-card">
+            <div class="card-header-clean">
+              <div>
+                <h3><i class="fa-regular fa-clipboard"></i> Shared Room Whiteboard & Notes</h3>
+                <span class="sub-caption">Auto-saved to this study room for all members</span>
+              </div>
+              <div class="notes-toolbar">
+                <button class="icon-btn-xs" title="Bullet Point" onclick="insertNoteBullet()"><i class="fa-solid fa-list-ul"></i></button>
+                <button class="icon-btn-xs" title="Timestamp" onclick="insertNoteTimestamp()"><i class="fa-regular fa-clock"></i></button>
+                <button class="btn btn-secondary btn-xs" onclick="saveRoomNotes()"><i class="fa-solid fa-floppy-disk"></i> Save</button>
+              </div>
+            </div>
+            <textarea class="notes-textarea" id="room-notes-textarea" placeholder="Type group meeting notes, problem solutions, formula sheets, or exam questions here..." oninput="handleNotesInput()"></textarea>
+            <div class="notes-footer">
+              <span id="notes-status-text"><i class="fa-solid fa-check"></i> All changes saved</span>
+              <button class="text-btn text-danger text-xs" onclick="clearRoomNotes()">Clear Notes</button>
+            </div>
+          </div>
+
+          <!-- Room Ratings and Comments Section -->
+          <div class="workspace-card reviews-card">
+            <div class="card-header-clean">
+              <h3><i class="fa-solid fa-star"></i> Ratings & Student Reviews</h3>
+              <div class="average-rating-badge" id="room-avg-rating-badge">
+                <i class="fa-solid fa-star text-warning"></i> <span id="room-avg-score">5.0</span> (<span id="room-review-count">0</span> reviews)
+              </div>
+            </div>
+
+            <!-- Add Review Form -->
+            <div class="add-review-box">
+              <div class="star-rating-input" id="star-rating-selector">
+                <span class="star-label">Your Rating:</span>
+                <div class="star-group">
+                  <i class="fa-solid fa-star active" data-rating="1" onclick="setReviewRating(1)"></i>
+                  <i class="fa-solid fa-star active" data-rating="2" onclick="setReviewRating(2)"></i>
+                  <i class="fa-solid fa-star active" data-rating="3" onclick="setReviewRating(3)"></i>
+                  <i class="fa-solid fa-star active" data-rating="4" onclick="setReviewRating(4)"></i>
+                  <i class="fa-solid fa-star active" data-rating="5" onclick="setReviewRating(5)"></i>
+                </div>
+              </div>
+              <div class="review-input-row">
+                <input type="text" id="review-comment-input" placeholder="Share your experience studying in this room (e.g. great atmosphere!)...">
+                <button class="btn btn-primary btn-sm" onclick="submitRoomReview()"><i class="fa-solid fa-paper-plane"></i> Post</button>
+              </div>
+            </div>
+
+            <!-- List of Reviews -->
+            <div class="reviews-list" id="room-reviews-list">
+              <!-- Dynamically populated -->
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Right Panel: Members List & Live Chat -->
+        <div class="workspace-side-col">
+          
+          <!-- Members & Pending Approvals Box -->
+          <div class="workspace-card members-card">
+            <div class="card-header-clean">
+              <h4><i class="fa-solid fa-user-group"></i> Room Members</h4>
+              <span class="badge badge-neutral" id="side-member-count">0</span>
+            </div>
+
+            <!-- Pending Requests (Visible to Room Host) -->
+            <div class="pending-approval-box hidden" id="pending-approval-box">
+              <div class="pending-header">
+                <h5><i class="fa-solid fa-user-clock text-warning"></i> Pending Requests (<span id="pending-count">0</span>)</h5>
+              </div>
+              <div class="pending-list" id="pending-members-list">
+                <!-- Dynamically populated -->
+              </div>
+            </div>
+
+            <!-- Approved Members List -->
+            <div class="members-list" id="approved-members-list">
+              <!-- Dynamically populated -->
+            </div>
+          </div>
+
+          <!-- Room Live Chat Box -->
+          <div class="workspace-card chat-card">
+            <div class="card-header-clean">
+              <h4><i class="fa-regular fa-comments"></i> Room Discussion</h4>
+              <span class="live-dot" title="Live Local Room Chat">● Live</span>
+            </div>
+
+            <!-- Chat Messages Log -->
+            <div class="chat-messages-container" id="chat-messages-container">
+              <!-- Dynamically populated -->
+            </div>
+
+            <!-- Quick Emoji Bar -->
+            <div class="quick-emoji-bar">
+              <button class="emoji-btn" onclick="insertEmoji('👍')">👍</button>
+              <button class="emoji-btn" onclick="insertEmoji('📚')">📚</button>
+              <button class="emoji-btn" onclick="insertEmoji('🔥')">🔥</button>
+              <button class="emoji-btn" onclick="insertEmoji('💡')">💡</button>
+              <button class="emoji-btn" onclick="insertEmoji('🎯')">🎯</button>
+              <button class="emoji-btn" onclick="insertEmoji('🙌')">🙌</button>
+            </div>
+
+            <!-- Chat Send Box -->
+            <div class="chat-input-row">
+              <input type="text" id="chat-input-text" placeholder="Type a message to the room..." onkeydown="handleChatKeyDown(event)">
+              <button class="btn btn-primary" onclick="sendChatMessage()">
+                <i class="fa-solid fa-paper-plane"></i>
+              </button>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- ---------------------------------------- -->
+    <!-- VIEW: SOLO STUDY CHAMBER                -->
+    <!-- ---------------------------------------- -->
+    <section class="view-section" id="view-solo">
+      
+      <div class="page-title-banner">
+        <div>
+          <h2><i class="fa-solid fa-headphones"></i> Solo Focus Chamber</h2>
+          <p class="section-sub">Zero distractions. Tailored Pomodoro, study task checklists, and soothing ambient audio.</p>
+        </div>
+      </div>
+
+      <div class="solo-grid">
+        
+        <!-- Column 1: Solo Pomodoro Timer -->
+        <div class="solo-card">
+          <div class="card-header-clean">
+            <h3><i class="fa-solid fa-stopwatch"></i> Focus Timer</h3>
+            <span class="shortcut-tip"><kbd>Space</kbd> Play / Pause</span>
+          </div>
+
+          <div class="timer-mode-selector">
+            <button class="mode-btn active" id="solo-mode-25" onclick="setSoloTimer(25, 'Focus Session')">25m Focus</button>
+            <button class="mode-btn" id="solo-mode-50" onclick="setSoloTimer(50, 'Deep Work')">50m Deep Work</button>
+            <button class="mode-btn" id="solo-mode-5" onclick="setSoloTimer(5, 'Short Break')">5m Break</button>
+            <button class="mode-btn" id="solo-mode-15" onclick="setSoloTimer(15, 'Long Break')">15m Break</button>
+          </div>
+
+          <div class="circular-timer-wrapper">
+            <svg class="timer-svg" viewBox="0 0 220 220">
+              <circle class="timer-bg-circle" cx="110" cy="110" r="95"></circle>
+              <circle class="timer-progress-circle stroke-orange" id="solo-progress-ring" cx="110" cy="110" r="95" stroke-dasharray="596.9" stroke-dashoffset="0"></circle>
+            </svg>
+            <div class="timer-inner-content">
+              <span class="timer-state-label" id="solo-timer-label">FOCUS SESSION</span>
+              <span class="timer-time-display" id="solo-timer-display">25:00</span>
+              <span class="timer-session-count" id="solo-streak-stat">🔥 Keep going!</span>
+            </div>
+          </div>
+
+          <div class="timer-controls">
+            <button class="btn btn-primary btn-lg" id="btn-solo-toggle" onclick="toggleSoloTimer()">
+              <i class="fa-solid fa-play"></i> Start
+            </button>
+            <button class="btn btn-secondary" onclick="resetSoloTimer()">
+              <i class="fa-solid fa-rotate-left"></i> Reset
+            </button>
+          </div>
+        </div>
+
+        <!-- Column 2: Ambient Sound Player -->
+        <div class="solo-card">
+          <div class="card-header-clean">
+            <h3><i class="fa-solid fa-sliders"></i> Ambient Sound Machine</h3>
+            <span class="badge badge-category"><i class="fa-solid fa-volume-high"></i> Web Audio</span>
+          </div>
+          <p class="ambient-intro">Synthesized background audio to boost alpha brainwaves and mask hostel noise.</p>
+
+          <div class="sound-track-list">
+            
+            <!-- Sound 1: Gentle Rain -->
+            <div class="sound-card" id="sound-card-rain">
+              <div class="sound-info">
+                <i class="fa-solid fa-cloud-showers-heavy sound-icon"></i>
+                <div>
+                  <div class="sound-title">Gentle Rain</div>
+                  <div class="sound-status" id="sound-status-rain">Off</div>
+                </div>
+              </div>
+              <button class="btn btn-secondary btn-sm" id="btn-sound-rain" onclick="toggleAmbientSound('rain')">
+                <i class="fa-solid fa-play"></i> Play
+              </button>
+            </div>
+
+            <!-- Sound 2: White Noise / Fan -->
+            <div class="sound-card" id="sound-card-whitenoise">
+              <div class="sound-info">
+                <i class="fa-solid fa-wind sound-icon"></i>
+                <div>
+                  <div class="sound-title">White Noise (Study Fan)</div>
+                  <div class="sound-status" id="sound-status-whitenoise">Off</div>
+                </div>
+              </div>
+              <button class="btn btn-secondary btn-sm" id="btn-sound-whitenoise" onclick="toggleAmbientSound('whitenoise')">
+                <i class="fa-solid fa-play"></i> Play
+              </button>
+            </div>
+
+            <!-- Sound 3: Ocean Waves -->
+            <div class="sound-card" id="sound-card-waves">
+              <div class="sound-info">
+                <i class="fa-solid fa-water sound-icon"></i>
+                <div>
+                  <div class="sound-title">Peaceful Waves</div>
+                  <div class="sound-status" id="sound-status-waves">Off</div>
+                </div>
+              </div>
+              <button class="btn btn-secondary btn-sm" id="btn-sound-waves" onclick="toggleAmbientSound('waves')">
+                <i class="fa-solid fa-play"></i> Play
+              </button>
+            </div>
+
+            <!-- Sound 4: Cafe Hum / Binaural Drone -->
+            <div class="sound-card" id="sound-card-cafe">
+              <div class="sound-info">
+                <i class="fa-solid fa-mug-saucer sound-icon"></i>
+                <div>
+                  <div class="sound-title">Warm Cafe Ambience</div>
+                  <div class="sound-status" id="sound-status-cafe">Off</div>
+                </div>
+              </div>
+              <button class="btn btn-secondary btn-sm" id="btn-sound-cafe" onclick="toggleAmbientSound('cafe')">
+                <i class="fa-solid fa-play"></i> Play
+              </button>
+            </div>
+
+          </div>
+
+          <!-- Master Volume Slider -->
+          <div class="volume-control-box">
+            <label for="ambient-volume-slider"><i class="fa-solid fa-volume-low"></i> Master Sound Volume</label>
+            <input type="range" id="ambient-volume-slider" min="0" max="1" step="0.05" value="0.5" oninput="changeAmbientVolume(this.value)">
+          </div>
+        </div>
+
+        <!-- Column 3: Daily Task Checklist -->
+        <div class="solo-card task-card">
+          <div class="card-header-clean">
+            <h3><i class="fa-solid fa-list-check"></i> Study Checklist</h3>
+            <span class="badge badge-neutral" id="tasks-remaining-badge">0 Done</span>
+          </div>
+
+          <!-- Add Task Input -->
+          <div class="add-task-row">
+            <input type="text" id="task-input-text" placeholder="Add study target (e.g. Complete DSA Assignment 3)..." onkeydown="handleTaskKeyDown(event)">
+            <button class="btn btn-primary" onclick="addNewTask()"><i class="fa-solid fa-plus"></i></button>
+          </div>
+
+          <!-- Task Filter Tabs -->
+          <div class="task-tabs">
+            <button class="task-tab active" data-filter="all" onclick="filterTasks('all')">All</button>
+            <button class="task-tab" data-filter="active" onclick="filterTasks('active')">Pending</button>
+            <button class="task-tab" data-filter="completed" onclick="filterTasks('completed')">Done</button>
+          </div>
+
+          <!-- Task List Items -->
+          <div class="task-items-list" id="task-items-list">
+            <!-- Dynamically populated -->
+          </div>
+
+          <div class="task-footer">
+            <button class="text-btn text-danger text-xs" onclick="clearCompletedTasks()">Clear Completed Tasks</button>
+          </div>
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- ---------------------------------------- -->
+    <!-- VIEW: PROGRESS & ANALYTICS              -->
+    <!-- ---------------------------------------- -->
+    <section class="view-section" id="view-progress">
+      
+      <div class="page-title-banner">
+        <div>
+          <h2><i class="fa-solid fa-chart-simple"></i> Study Analytics & Progress</h2>
+          <p class="section-sub">Track your daily study consistency, completed Pomodoros, and weekly hours.</p>
+        </div>
+      </div>
+
+      <!-- Quick Metrics Cards -->
+      <div class="stats-cards-grid">
+        <div class="stat-card">
+          <div class="stat-icon-wrap bg-orange-light">
+            <i class="fa-solid fa-hourglass-half text-orange"></i>
+          </div>
+          <div class="stat-info">
+            <span class="stat-number" id="stats-total-hours">0.0</span>
+            <span class="stat-label">Total Study Hours</span>
+          </div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-icon-wrap bg-blue-light">
+            <i class="fa-solid fa-fire text-orange"></i>
+          </div>
+          <div class="stat-info">
+            <span class="stat-number" id="stats-streak-days">1</span>
+            <span class="stat-label">Current Day Streak</span>
+          </div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-icon-wrap bg-green-light">
+            <i class="fa-solid fa-circle-check text-green"></i>
+          </div>
+          <div class="stat-info">
+            <span class="stat-number" id="stats-sessions-count">0</span>
+            <span class="stat-label">Pomodoro Sessions</span>
+          </div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-icon-wrap bg-purple-light">
+            <i class="fa-solid fa-medal text-purple"></i>
+          </div>
+          <div class="stat-info">
+            <span class="stat-number" id="stats-tasks-completed">0</span>
+            <span class="stat-label">Tasks Finished</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Weekly Hours Pure CSS Bar Chart -->
+      <div class="chart-container-card">
+        <div class="card-header-clean">
+          <div>
+            <h3><i class="fa-solid fa-chart-column"></i> Weekly Study Distribution (Hours)</h3>
+            <span class="sub-caption">Study activity logged this week</span>
+          </div>
+          <div class="chart-legend">
+            <span class="legend-item"><span class="legend-color"></span> Study Hours</span>
+          </div>
+        </div>
+
+        <!-- CSS Bar Chart Grid -->
+        <div class="css-bar-chart" id="weekly-bar-chart">
+          <!-- Mon to Sun Bars populated by JS -->
+        </div>
+      </div>
+
+      <!-- Recent Activity Log Timeline -->
+      <div class="activity-log-card">
+        <div class="card-header-clean">
+          <h3><i class="fa-solid fa-clock-rotate-left"></i> Recent Activity Log</h3>
+          <button class="text-btn" onclick="clearActivityLogs()">Clear History</button>
+        </div>
+        <div class="activity-timeline" id="activity-timeline">
+          <!-- Dynamically populated -->
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ---------------------------------------- -->
+    <!-- VIEW: LEADERBOARD                       -->
+    <!-- ---------------------------------------- -->
+    <section class="view-section" id="view-leaderboard">
+      
+      <div class="page-title-banner">
+        <div>
+          <h2><i class="fa-solid fa-trophy text-warning"></i> LPU Weekly Study Leaderboard</h2>
+          <p class="section-sub">Celebrate top scholars pushing through hard exams and coding sprints!</p>
+        </div>
+      </div>
+
+      <div class="leaderboard-card">
+        <div class="leaderboard-table-wrapper">
+          <table class="styled-table">
+            <thead>
+              <tr>
+                <th width="80">Rank</th>
+                <th>Student</th>
+                <th>Reg. Number</th>
+                <th>Branch & Year</th>
+                <th>Total Study Time</th>
+                <th>Streak</th>
+              </tr>
+            </thead>
+            <tbody id="leaderboard-table-body">
+              <!-- Dynamically populated -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ---------------------------------------- -->
+    <!-- VIEW: ADMIN DASHBOARD                   -->
+    <!-- ---------------------------------------- -->
+    <section class="view-section" id="view-admin">
+      
+      <div class="page-title-banner">
+        <div>
+          <h2><i class="fa-solid fa-shield-halved text-blue"></i> Platform Administration</h2>
+          <p class="section-sub">System controls, user management, and room moderation for LPU staff.</p>
+        </div>
+        <button class="btn btn-secondary btn-sm" onclick="resetAllDemoData()">
+          <i class="fa-solid fa-arrows-rotate"></i> Reset Demo Data
+        </button>
+      </div>
+
+      <!-- Admin Stat Highlights -->
+      <div class="stats-cards-grid">
+        <div class="stat-card">
+          <div class="stat-info">
+            <span class="stat-number" id="admin-stat-users">0</span>
+            <span class="stat-label">Registered Students</span>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-info">
+            <span class="stat-number" id="admin-stat-rooms">0</span>
+            <span class="stat-label">Active Study Rooms</span>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-info">
+            <span class="stat-number" id="admin-stat-hours">0 hrs</span>
+            <span class="stat-label">Cumulative Hours Logged</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Admin Tab Navigation -->
+      <div class="admin-tabs-nav">
+        <button class="admin-tab-btn active" onclick="switchAdminTab('users')"><i class="fa-solid fa-users"></i> User Accounts</button>
+        <button class="admin-tab-btn" onclick="switchAdminTab('rooms')"><i class="fa-solid fa-door-open"></i> Manage Rooms</button>
+        <button class="admin-tab-btn" onclick="switchAdminTab('comments')"><i class="fa-solid fa-comments"></i> Moderate Reviews</button>
+      </div>
+
+      <!-- Admin Tab 1: Users Table -->
+      <div class="admin-tab-content active" id="admin-tab-users">
+        <div class="admin-table-card">
+          <table class="styled-table">
+            <thead>
+              <tr>
+                <th>Student</th>
+                <th>Reg No</th>
+                <th>Email</th>
+                <th>Role</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="admin-users-table-body">
+              <!-- Dynamically populated -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Admin Tab 2: Rooms Table -->
+      <div class="admin-tab-content hidden" id="admin-tab-rooms">
+        <div class="admin-table-card">
+          <table class="styled-table">
+            <thead>
+              <tr>
+                <th>Room Title</th>
+                <th>Category</th>
+                <th>Creator</th>
+                <th>Capacity</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="admin-rooms-table-body">
+              <!-- Dynamically populated -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Admin Tab 3: Comments Moderation -->
+      <div class="admin-tab-content hidden" id="admin-tab-comments">
+        <div class="admin-table-card">
+          <div class="admin-comments-list" id="admin-comments-list">
+            <!-- Dynamically populated -->
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- ========================================== -->
+  <!-- MODAL: LOGIN & REGISTRATION                -->
+  <!-- ========================================== -->
+  <div class="modal-backdrop hidden" id="modal-auth">
+    <div class="modal-dialog auth-modal-dialog">
+      <div class="modal-header">
+        <h3 id="auth-modal-title">Welcome to LPU StudyHub</h3>
+        <button class="modal-close-btn" onclick="closeAuthModal()"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+
+      <!-- Auth Switcher Tabs -->
+      <div class="auth-tabs">
+        <button class="auth-tab active" id="tab-login" onclick="switchAuthTab('login')">Login</button>
+        <button class="auth-tab" id="tab-register" onclick="switchAuthTab('register')">Register</button>
+      </div>
+
+      <!-- Login Form -->
+      <form class="auth-form" id="form-login" onsubmit="handleLoginSubmit(event)">
+        <div class="form-group">
+          <label for="login-email">LPU Email Address</label>
+          <input type="email" id="login-email" placeholder="name.reg@lpu.in" required>
+        </div>
+        <div class="form-group">
+          <label for="login-password">Password</label>
+          <input type="password" id="login-password" placeholder="••••••••" required>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Sign In</button>
+
+        <!-- Fast Demo Accounts -->
+        <div class="demo-accounts-box">
+          <span class="demo-title">Quick Demo Login:</span>
+          <div class="demo-btn-group">
+            <button type="button" class="btn btn-secondary btn-xs" onclick="quickFillLogin('sneha.kapoor@lpu.in', 'student123')">Sneha (Student)</button>
+            <button type="button" class="btn btn-secondary btn-xs" onclick="quickFillLogin('aravind.cse@lpu.in', 'student123')">Aravind (Room Host)</button>
+            <button type="button" class="btn btn-secondary btn-xs" onclick="quickFillLogin('admin@lpu.in', 'admin123')">Admin</button>
+          </div>
+        </div>
+      </form>
+
+      <!-- Register Form -->
+      <form class="auth-form hidden" id="form-register" onsubmit="handleRegisterSubmit(event)">
+        <div class="form-group">
+          <label for="reg-name">Full Name</label>
+          <input type="text" id="reg-name" placeholder="e.g. Aman Sharma" required minlength="3">
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="reg-number">Registration Number</label>
+            <input type="number" id="reg-number" placeholder="e.g. 12410892" required>
+          </div>
+          <div class="form-group">
+            <label for="reg-course">Course & Branch</label>
+            <select id="reg-course" required>
+              <option value="B.Tech CSE">B.Tech CSE</option>
+              <option value="B.Tech ECE">B.Tech ECE</option>
+              <option value="B.Tech ME">B.Tech ME</option>
+              <option value="BCA">BCA</option>
+              <option value="MCA">MCA</option>
+              <option value="B.Sc IT">B.Sc IT</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="reg-year">Year of Study</label>
+            <select id="reg-year" required>
+              <option value="1st Year">1st Year</option>
+              <option value="2nd Year">2nd Year</option>
+              <option value="3rd Year">3rd Year</option>
+              <option value="4th Year">4th Year</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="reg-email">LPU Email</label>
+            <input type="email" id="reg-email" placeholder="student@lpu.in" required>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="reg-password">Password (min 6 characters)</label>
+          <input type="password" id="reg-password" placeholder="••••••••" required minlength="6">
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Create Student Account</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- MODAL: CREATE / EDIT STUDY ROOM            -->
+  <!-- ========================================== -->
+  <div class="modal-backdrop hidden" id="modal-room-form">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 id="room-modal-title">Create New Study Room</h3>
+        <button class="modal-close-btn" onclick="closeRoomModal()"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form id="form-study-room" onsubmit="handleRoomFormSubmit(event)">
+        <input type="hidden" id="room-form-id" value="">
+        <div class="form-group">
+          <label for="room-form-title">Room Title</label>
+          <input type="text" id="room-form-title" placeholder="e.g. CSE205 Data Structures Marathon" required>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="room-form-subject">Course Code / Subject</label>
+            <input type="text" id="room-form-subject" placeholder="e.g. CSE205" required>
+          </div>
+          <div class="form-group">
+            <label for="room-form-category">Category</label>
+            <select id="room-form-category" required>
+              <option value="Programming">Programming</option>
+              <option value="Maths">Maths</option>
+              <option value="Electronics">Electronics</option>
+              <option value="Exams">Exams</option>
+              <option value="General">General</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="room-form-desc">Short Description & Rules</label>
+          <textarea id="room-form-desc" rows="3" placeholder="What are we studying? Any specific chapters, assignments or ground rules?" required></textarea>
+        </div>
+        <div class="form-group">
+          <label for="room-form-capacity">Max Members Allowed (2 to 25)</label>
+          <input type="number" id="room-form-capacity" min="2" max="25" value="8" required>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="closeRoomModal()">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="room-form-submit-btn">Save Room</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- MODAL: USER PROFILE & EDIT PROFILE         -->
+  <!-- ========================================== -->
+  <div class="modal-backdrop hidden" id="modal-profile">
+    <div class="modal-dialog profile-modal-dialog">
+      <div class="modal-header">
+        <h3>Student Profile</h3>
+        <button class="modal-close-btn" onclick="closeProfileModal()"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+
+      <div class="profile-card-content">
+        <!-- Avatar and Header -->
+        <div class="profile-header-center">
+          <div class="avatar-large" id="profile-avatar-large">RA</div>
+          <h2 id="profile-display-name">Rohit Aggarwal</h2>
+          <span class="profile-reg-pill" id="profile-display-reg">Reg: 12401122</span>
+          <p class="profile-email-sub" id="profile-display-email">rohit@lpu.in</p>
+        </div>
+
+        <!-- Details Grid -->
+        <div class="profile-info-grid">
+          <div class="info-cell">
+            <span class="cell-label">Course</span>
+            <span class="cell-val" id="profile-display-course">B.Tech CSE</span>
+          </div>
+          <div class="info-cell">
+            <span class="cell-label">Year</span>
+            <span class="cell-val" id="profile-display-year">1st Year</span>
+          </div>
+          <div class="info-cell">
+            <span class="cell-label">Study Hours</span>
+            <span class="cell-val text-orange" id="profile-display-hours">14.5 hrs</span>
+          </div>
+          <div class="info-cell">
+            <span class="cell-label">Streak</span>
+            <span class="cell-val" id="profile-display-streak">🔥 4 Days</span>
+          </div>
+        </div>
+
+        <!-- Bio Display -->
+        <div class="profile-bio-box">
+          <label>Bio</label>
+          <p id="profile-display-bio">Aspiring Software Engineer at LPU. Passionate about DSA, Web Development and late-night library study sessions.</p>
+        </div>
+
+        <!-- Edit Profile Form (Collapsible) -->
+        <div class="edit-profile-section">
+          <button class="btn btn-secondary btn-sm" id="btn-toggle-edit-profile" onclick="toggleEditProfileForm()">
+            <i class="fa-regular fa-pen-to-square"></i> Edit Profile
+          </button>
+          <form class="edit-profile-form hidden" id="form-edit-profile" onsubmit="handleProfileEditSubmit(event)">
+            <div class="form-group">
+              <label for="edit-profile-name">Full Name</label>
+              <input type="text" id="edit-profile-name" required>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="edit-profile-course">Course</label>
+                <input type="text" id="edit-profile-course" required>
+              </div>
+              <div class="form-group">
+                <label for="edit-profile-year">Year</label>
+                <select id="edit-profile-year">
+                  <option value="1st Year">1st Year</option>
+                  <option value="2nd Year">2nd Year</option>
+                  <option value="3rd Year">3rd Year</option>
+                  <option value="4th Year">4th Year</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="edit-profile-bio">Bio</label>
+              <textarea id="edit-profile-bio" rows="2"></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary btn-sm">Save Changes</button>
+          </form>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- FOOTER                                     -->
+  <!-- ========================================== -->
+  <footer class="app-footer">
+    <div class="footer-container">
+      <div class="footer-left">
+        <div class="footer-brand"><img src="logo.png" id="footer-brand-logo" alt="LPU Logo" class="footer-logo-img"><span>LPU <span class="highlight">StudyHub</span></span></div>
+        <p>Department of Computer Science &amp; Engineering &bull; Lovely Professional University, Phagwara, Punjab</p>
+      </div>
+      <div class="footer-right">
+        <span>Academic Year 2025–2026</span>
+        <span class="footer-separator">•</span>
+        <span>HTML, CSS & Vanilla JavaScript</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Main JavaScript File -->
+  <script src="script.js"></script>
+</body>
+</html>
+
